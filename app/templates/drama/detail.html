@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}{{ drama.title }}{% endblock %}
+
+{% block extra_css %}
+.detail-container {
+    background-color: var(--card-bg);
+    border-radius: 20px;
+    padding: 3rem;
+    margin-top: 2rem;
+}
+.poster-large {
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.drama-header h1 {
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+.label-muted {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.25rem;
+    display: block;
+}
+.rating-section {
+    background-color: rgba(15, 23, 42, 0.5);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-top: 3rem;
+}
+.review-item {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 1.5rem 0;
+}
+.review-item:last-child {
+    border-bottom: none;
+}
+.star-rating {
+    color: #fbbf24;
+}
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="row">
+        <div class="col-md-4">
+            {% if drama.cover_image %}
+            <img src="{{ drama.cover_image }}" class="poster-large" alt="{{ drama.title }}">
+            {% else %}
+            <div class="poster-large bg-dark d-flex align-items-center justify-content-center" style="height: 500px;">
+                <span class="text-muted">暫無圖片</span>
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-md-8">
+            <div class="drama-header d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="badge-genre mb-3 d-inline-block">{{ drama.genre }}</span>
+                    <h1>{{ drama.title }}</h1>
+                    <div class="mb-4">
+                        <span class="h4 text-warning">⭐ {{ avg_score }}</span>
+                        <span class="text-muted ms-2">({{ ratings|length }} 則評論)</span>
+                    </div>
+                </div>
+                <div class="actions">
+                    <form action="{{ url_for('user.add_to_watchlist', drama_id=drama.id) }}" method="POST">
+                        <button type="submit" class="btn btn-outline-primary px-4 py-2 rounded-pill">
+                            + 加入收藏夾
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-6 mb-4">
+                    <span class="label-muted">主要演員</span>
+                    <a href="{{ url_for('drama.actor_category', name=drama.actor) }}" class="text-white text-decoration-none h5">{{ drama.actor }}</a>
+                </div>
+                <div class="col-6 mb-4">
+                    <span class="label-muted">類型</span>
+                    <a href="{{ url_for('drama.genre_category', name=drama.genre) }}" class="text-white text-decoration-none h5">{{ drama.genre }}</a>
+                </div>
+            </div>
+
+            <div class="mt-2">
+                <span class="label-muted">劇集簡介</span>
+                <p class="lead" style="line-height: 1.8;">{{ drama.description or '暫無簡介' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Form -->
+    <div class="rating-section">
+        <h3 class="mb-4">發表評分與評論</h3>
+        {% if session.get('user_id') %}
+        <form action="{{ url_for('user.rate_drama', drama_id=drama.id) }}" method="POST">
+            <div class="mb-3">
+                <label class="form-label">選擇星級</label>
+                <select name="score" class="form-select bg-dark text-white border-secondary">
+                    <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                    <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                    <option value="3">⭐⭐⭐ (3/5)</option>
+                    <option value="2">⭐⭐ (2/5)</option>
+                    <option value="1">⭐ (1/5)</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">您的評論</label>
+                <textarea name="comment" class="form-control bg-dark text-white border-secondary" rows="4" placeholder="分享您對這部劇的看法..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary px-5">提交評價</button>
+        </form>
+        {% else %}
+        <div class="text-center py-4 border border-secondary border-dashed rounded">
+            <p class="text-muted mb-0">請先 <a href="{{ url_for('auth.login_page') }}" class="text-primary">登入</a> 即可參與評分與討論。</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Reviews List -->
+    <div class="mt-5">
+        <h3 class="mb-4">觀眾評價</h3>
+        {% for rating in ratings %}
+        <div class="review-item">
+            <div class="d-flex justify-content-between mb-2">
+                <strong class="text-primary">{{ rating.username }}</strong>
+                <span class="text-muted small">{{ rating.created_at }}</span>
+            </div>
+            <div class="star-rating mb-2">
+                {% for i in range(rating.score) %}⭐{% endfor %}
+            </div>
+            <p class="mb-0">{{ rating.comment or '（僅評分，無文字評論）' }}</p>
+        </div>
+        {% else %}
+        <p class="text-muted">目前尚無評論，成為第一個評價的人吧！</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

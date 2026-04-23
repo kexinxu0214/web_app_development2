@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}我的收藏{% endblock %}
+
+{% block content %}
+<div class="py-5">
+    <div class="mb-5">
+        <h1 class="fw-800">我的收藏夾</h1>
+        <p class="text-muted">您感興趣並準備觀看的劇集清單。</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for drama in dramas %}
+        <div class="col-md-3">
+            <div class="drama-card h-100 position-relative">
+                <!-- Remove Button -->
+                <form action="{{ url_for('user.remove_from_watchlist', drama_id=drama.id) }}" method="POST" class="position-absolute top-0 end-0 m-2" style="z-index: 10;">
+                    <button type="submit" class="btn btn-danger btn-sm rounded-circle" title="移除收藏" onclick="return confirm('確定要從收藏夾移除嗎？')">
+                        &times;
+                    </button>
+                </form>
+
+                <a href="{{ url_for('drama.detail', drama_id=drama.id) }}" class="text-decoration-none">
+                    {% if drama.cover_image %}
+                    <img src="{{ drama.cover_image }}" class="w-100 drama-img" alt="{{ drama.title }}" style="height: 300px; object-fit: cover;">
+                    {% else %}
+                    <div class="w-100 drama-img d-flex align-items-center justify-content-center bg-dark" style="height: 300px;">
+                        <span class="text-muted">暫無圖片</span>
+                    </div>
+                    {% endif %}
+                    <div class="drama-info p-3">
+                        <div class="drama-title text-white fw-bold">{{ drama.title }}</div>
+                        <div class="drama-meta mt-1">
+                            <span class="text-muted small">{{ drama.genre }}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <div class="mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-muted opacity-25" viewBox="0 0 16 16">
+                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                </svg>
+            </div>
+            <h3 class="text-muted">收藏夾空空的</h3>
+            <p class="text-muted">快去探索並收藏您喜歡的劇集吧！</p>
+            <a href="{{ url_for('drama.index') }}" class="btn btn-primary mt-3">去探索</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

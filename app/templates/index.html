@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}首頁{% endblock %}
+
+{% block extra_css %}
+.hero {
+    padding: 6rem 0;
+    background: radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+    text-align: center;
+}
+.hero h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+}
+.hero p {
+    font-size: 1.25rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+}
+.drama-img {
+    height: 350px;
+    object-fit: cover;
+    background-color: #111;
+}
+.drama-info {
+    padding: 1.25rem;
+}
+.drama-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.drama-meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+.badge-genre {
+    background-color: rgba(56, 189, 248, 0.15);
+    color: var(--primary-color);
+    font-size: 0.75rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+}
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>發現下一部想追的劇</h1>
+    <p>匯集全球熱門影視作品，透過真實評價與分類，精準終結您的劇荒時光。</p>
+</section>
+
+<div class="row g-4 mb-5">
+    {% for drama in dramas %}
+    <div class="col-md-3">
+        <a href="{{ url_for('drama.detail', drama_id=drama.id) }}" class="text-decoration-none">
+            <div class="drama-card h-100">
+                {% if drama.cover_image %}
+                <img src="{{ drama.cover_image }}" class="w-100 drama-img" alt="{{ drama.title }}">
+                {% else %}
+                <div class="w-100 drama-img d-flex align-items-center justify-content-center">
+                    <span class="text-muted">暫無圖片</span>
+                </div>
+                {% endif %}
+                <div class="drama-info">
+                    <div class="drama-title text-white">{{ drama.title }}</div>
+                    <div class="drama-meta d-flex justify-content-between align-items-center">
+                        <span class="badge-genre">{{ drama.genre }}</span>
+                        <span>⭐ {{ drama.avg_score if drama.avg_score else 'N/A' }}</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <p class="text-muted">目前暫無劇集資料，請稍後再試。</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

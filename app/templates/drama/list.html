@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title or '劇集清單' }}{% endblock %}
+
+{% block content %}
+<div class="py-5">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            {% if keyword %}
+                <span class="label-muted">搜尋結果</span>
+                <h1 class="fw-800">關鍵字: "{{ keyword }}"</h1>
+            {% elif title %}
+                <h1 class="fw-800">{{ title }}</h1>
+            {% else %}
+                <h1 class="fw-800">所有劇集</h1>
+            {% endif %}
+            <p class="text-muted mb-0">共找到 {{ dramas|length }} 部作品</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for drama in dramas %}
+        <div class="col-md-3">
+            <a href="{{ url_for('drama.detail', drama_id=drama.id) }}" class="text-decoration-none">
+                <div class="drama-card h-100">
+                    {% if drama.cover_image %}
+                    <img src="{{ drama.cover_image }}" class="w-100 drama-img" alt="{{ drama.title }}" style="height: 350px; object-fit: cover;">
+                    {% else %}
+                    <div class="w-100 drama-img d-flex align-items-center justify-content-center bg-dark" style="height: 350px;">
+                        <span class="text-muted">暫無圖片</span>
+                    </div>
+                    {% endif %}
+                    <div class="drama-info p-3">
+                        <div class="drama-title text-white fw-bold">{{ drama.title }}</div>
+                        <div class="drama-meta d-flex justify-content-between align-items-center mt-2">
+                            <span class="badge bg-secondary opacity-75 small" style="font-size: 0.7rem;">{{ drama.genre }}</span>
+                            <span class="text-warning small">⭐ {{ drama.avg_score if drama.avg_score else 'N/A' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <div class="mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-muted opacity-25" viewBox="0 0 16 16">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-muted">抱歉，找不到相關內容</h3>
+            <p class="text-muted">請嘗試使用其他關鍵字或分類。</p>
+            <a href="{{ url_for('drama.index') }}" class="btn btn-outline-primary mt-3">回到首頁</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

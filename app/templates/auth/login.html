@@ -1,0 +1,28 @@
+<!-- auth/login.html -->
+{% extends "base.html" %}
+
+{% block title %}登入{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-5">
+        <div class="drama-card p-5">
+            <h2 class="text-center mb-4 fw-bold">登入帳號</h2>
+            <form action="{{ url_for('auth.login') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-muted">使用者名稱</label>
+                    <input type="text" name="username" class="form-control bg-dark text-white border-secondary py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted">密碼</label>
+                    <input type="password" name="password" class="form-control bg-dark text-white border-secondary py-2" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 mb-3">登入</button>
+                <p class="text-center text-muted small">
+                    還沒有帳號？ <a href="{{ url_for('auth.register_page') }}" class="text-primary">立即註冊</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
